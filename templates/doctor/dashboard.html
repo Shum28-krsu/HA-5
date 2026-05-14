@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кабинет врача-онколога</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        header {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f3f7 100%);
+            padding: 25px; border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            display: flex; justify-content: space-between; align-items: center;
+            border: 1px solid #e8eef5;
+        }
+        header h1 { color: #4a5568; font-size: 28px; display: flex; align-items: center; gap: 10px; }
+        .user-info { display: flex; align-items: center; gap: 15px; color: #666; }
+        .avatar {
+            width: 45px; height: 45px;
+            background: linear-gradient(135deg, #93c5fd 0%, #bfdbfe 100%);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: #1e40af; font-weight: bold;
+        }
+        .import-section {
+            background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%);
+            padding: 20px; border-radius: 12px; margin-bottom: 25px;
+            border: 1px solid #bfdbfe;
+        }
+        .import-section h3 { color: #1e40af; margin-bottom: 15px; font-size: 16px; }
+        .import-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        #fileInput { display: none; }
+        .file-upload-btn {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white; border: none; border-radius: 8px; cursor: pointer;
+            font-weight: 600; font-size: 14px; transition: all 0.3s;
+        }
+        .file-upload-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(37,99,235,0.3); }
+        .import-status {
+            color: #1e40af; font-size: 13px;
+            padding: 8px 12px; background: rgba(30,64,175,0.1); border-radius: 6px;
+        }
+        .main-content { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 30px; }
+        .card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 12px; padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+        .card h2 { color: #2d3748; margin-bottom: 20px; font-size: 22px; border-bottom: 2px solid #bfdbfe; padding-bottom: 10px; }
+        .card h3 { color: #4a5568; margin-top: 20px; margin-bottom: 12px; font-size: 16px; }
+        .patient-info { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .info-item {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            padding: 15px; border-radius: 8px; border-left: 4px solid #7dd3fc;
+        }
+        .info-label { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+        .info-value { font-size: 18px; font-weight: 600; color: #2d3748; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 8px; color: #2d3748; font-weight: 500; font-size: 14px; }
+        input[type="text"], input[type="date"], input[type="datetime-local"],
+        input[type="number"], select, textarea {
+            width: 100%; padding: 12px; border: 1px solid #cbd5e1;
+            border-radius: 8px; font-family: inherit; font-size: 14px;
+            transition: border-color 0.3s; background: #ffffff;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none; border-color: #93c5fd;
+            box-shadow: 0 0 0 3px rgba(147,197,253,0.1);
+        }
+        textarea { resize: vertical; min-height: 100px; }
+        .button-group { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        button {
+            padding: 12px 24px; border: none; border-radius: 8px;
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            transition: all 0.3s; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .btn-primary { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; flex: 1; min-width: 150px; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(37,99,235,0.3); }
+        .btn-secondary { background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%); color: #2d3748; flex: 1; min-width: 150px; }
+        .btn-secondary:hover { background: linear-gradient(135deg, #d1d5db 0%, #bdbdbd 100%); }
+        .appointment-item {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            padding: 15px; border-radius: 8px; margin-bottom: 10px;
+            border-left: 4px solid #86efac;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .appointment-time { font-weight: 600; color: #16a34a; font-size: 14px; }
+        .appointment-patient { color: #2d3748; flex: 1; margin: 0 15px; }
+        .diagnosis-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, #e0f2fe 0%, #cffafe 100%);
+            color: #0369a1; padding: 8px 12px; border-radius: 20px;
+            font-size: 13px; margin-right: 8px; margin-bottom: 8px;
+        }
+        .full-width { grid-column: 1 / -1; }
+        .patients-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
+        .patient-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 15px; border-radius: 8px; cursor: pointer;
+            transition: all 0.3s; border: 2px solid #cbd5e1;
+        }
+        .patient-card:hover { border-color: #93c5fd; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(147,197,253,0.2); }
+        .patient-card.active {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-color: #93c5fd;
+        }
+        .patient-name { font-weight: 600; margin-bottom: 5px; color: #2d3748; }
+        .patient-diagnosis { font-size: 12px; opacity: 0.7; }
+        .success-message {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            color: #166534; padding: 15px; border-radius: 8px;
+            margin-bottom: 20px; display: none; border: 1px solid #86efac;
+        }
+        .success-message.show { display: block; }
+        .error-message {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            color: #991b1b; padding: 15px; border-radius: 8px;
+            margin-bottom: 20px; display: none; border: 1px solid #fca5a5;
+        }
+        .error-message.show { display: block; }
+        @media (max-width: 1024px) { .main-content { grid-template-columns: 1fr; } }
+        @media (max-width: 768px) {
+            header { flex-direction: column; gap: 15px; }
+            .patient-info { grid-template-columns: 1fr; }
+            .import-controls { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <header>
+        <h1>🧬 Кабинет врача-онколога</h1>
+        <div class="user-info">
+            <div>
+                <div style="font-weight:600;color:#2d3748;">Dr. Петров В.И.</div>
+                <div style="font-size:12px;">Онколог-хирург</div>
+            </div>
+            <div class="avatar">ПВИ</div>
+        </div>
+    </header>
+
+    <div class="success-message" id="successMsg">✓ Данные успешно сохранены!</div>
+    <div class="error-message" id="errorMsg">✗ Ошибка при загрузке данных!</div>
+
+    <div class="import-section">
+        <h3>📥 Импорт данных пациентов</h3>
+        <div class="import-controls">
+            <button class="file-upload-btn" onclick="document.getElementById('fileInput').click()">
+                Загрузить файл
+            </button>
+            <input type="file" id="fileInput" accept=".json" onchange="loadPatientsData(event)">
+            <div class="import-status" id="importStatus">ℹ️ Загрузите файл с данными пациентов</div>
+            <button class="file-upload-btn" style="background:linear-gradient(135deg,#8b5cf6 0%,#7c3aed 100%);" onclick="downloadTemplate()">
+                Шаблон сохранить
+            </button>
+        </div>
+    </div>
+
+    <div class="main-content">
+
+        <!-- PATIENT INFO -->
+        <div class="card">
+            <h2>Информация о пациенте</h2>
+            <div class="patient-info">
+                <div class="info-item"><div class="info-label">ФИО</div><div class="info-value" id="patientName">Батыр Сартаев</div></div>
+                <div class="info-item"><div class="info-label">Возраст</div><div class="info-value" id="patientAge">52 года</div></div>
+                <div class="info-item"><div class="info-label">Рост (см)</div><div class="info-value" id="patientHeight">178 см</div></div>
+                <div class="info-item"><div class="info-label">Вес (кг)</div><div class="info-value" id="patientWeight">85 кг</div></div>
+                <div class="info-item"><div class="info-label">Группа крови</div><div class="info-value" id="patientBloodType">O+</div></div>
+                <div class="info-item"><div class="info-label">Диагноз</div><div class="info-value" id="patientDiagnosis">Рак лёгких</div></div>
+                <div class="info-item"><div class="info-label">Стадия</div><div class="info-value" id="patientStage">II</div></div>
+                <div class="info-item"><div class="info-label">Контакт</div><div class="info-value" id="patientContact">+7 (900) 123-45-67</div></div>
+                <div class="info-item"><div class="info-label">Дата первого приёма</div><div class="info-value" id="patientDate">13.05.2026</div></div>
+            </div>
+            <h3>Аллергии</h3>
+            <div style="margin-bottom:20px;" id="allergiesList">
+                <span class="diagnosis-tag">Пенициллин</span>
+                <span class="diagnosis-tag">Йод</span>
+            </div>
+            <h3>Хронические заболевания</h3>
+            <div style="margin-bottom:20px;" id="chronicDiseasesList">
+                <span class="diagnosis-tag">Гипертензия</span>
+                <span class="diagnosis-tag">Сахарный диабет</span>
+                <span class="diagnosis-tag">Хронический бронхит</span>
+            </div>
+            <div class="form-group">
+                <label>Добавить заметку</label>
+                <textarea id="notes" placeholder="Введите клинические заметки и наблюдения..."></textarea>
+            </div>
+            <div class="button-group">
+                <button class="btn-primary" onclick="savePatientData()">Сохранить</button>
+                <button class="btn-secondary" onclick="clearForm()">Очистить</button>
+            </div>
+        </div>
+
+        <!-- TREATMENT -->
+        <div class="card">
+            <h2>Назначение лечения</h2>
+            <div class="form-group">
+                <label>Метод лечения</label>
+                <select id="treatment" onchange="toggleRadiationDose()">
+                    <option value="">-- Выберите метод --</option>
+                    <option value="chemotherapy">Химиотерапия</option>
+                    <option value="surgery">Хирургическое вмешательство</option>
+                    <option value="radiation">Лучевая терапия</option>
+                    <option value="immunotherapy">Иммунотерапия</option>
+                    <option value="combination">Комбинированное лечение</option>
+                    <option value="observation">Наблюдение</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Доза/Схема лечения</label>
+                <input type="text" id="dosage" placeholder="Например: 500 мг, 2 раза в день">
+            </div>
+            <div class="form-group" id="radiationDoseGroup" style="display:none;">
+                <label>Доза радиации (Гр)</label>
+                <input type="number" id="radiationDose" placeholder="Например: 2.0" step="0.1" min="0">
+            </div>
+            <div class="form-group">
+                <label>Длительность курса</label>
+                <input type="text" id="duration" placeholder="Например: 4 недели">
+            </div>
+            <div class="form-group">
+                <label>Дополнительные рекомендации</label>
+                <textarea id="recommendations" placeholder="Диета, образ жизни, противопоказания..."></textarea>
+            </div>
+            <div class="button-group">
+                <button class="btn-primary" onclick="prescribeTreatment()">Назначить лечение</button>
+            </div>
+            <h3>Активный курс лечения</h3>
+            <div style="background:#e8f4f8;padding:15px;border-radius:8px;border-left:4px solid #2980b9;">
+                <div style="font-weight:600;color:#2980b9;margin-bottom:8px;">Химиотерапия</div>
+                <div style="font-size:13px;color:#34495e;">
+                    <div>Доза: Цисплатин 100 мг/м² + Гемцитабин 1250 мг/м²</div>
+                    <div>Цикл: День 1, 8 (повтор каждые 21 день)</div>
+                    <div style="margin-top:8px;color:#27ae60;">Начало: 01.05.2026 | Плановое окончание: 01.08.2026</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- REFERRALS -->
+        <div class="card">
+            <h2>Выдача направлений</h2>
+            <div class="form-group">
+                <label>Тип диагностики</label>
+                <select id="referralType">
+                    <option value="">-- Выберите направление --</option>
+                    <option value="ct">КТ сканирование</option>
+                    <option value="mri">МРИ</option>
+                    <option value="ultrasound">УЗИ диагностика</option>
+                    <option value="pet">ПЭТ-КТ</option>
+                    <option value="bloodwork">Лабораторные анализы</option>
+                    <option value="biopsy">Биопсия</option>
+                    <option value="endoscopy">Эндоскопия</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Срочность</label>
+                <select id="urgency">
+                    <option value="routine">Плановое</option>
+                    <option value="urgent">Срочное</option>
+                    <option value="emergency">Экстренное</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Дополнительная информация</label>
+                <textarea id="referralNotes" placeholder="Клинические показания и особенности..."></textarea>
+            </div>
+            <div class="button-group">
+                <button class="btn-primary" onclick="issueReferral()">Выдать направление</button>
+                <button class="btn-secondary" onclick="printReferral()">Распечатать</button>
+            </div>
+        </div>
+
+        <!-- APPOINTMENTS -->
+        <div class="card">
+            <h2>Запись на приём</h2>
+            <div class="form-group">
+                <label>Выбрать пациента</label>
+                <select id="appointmentPatient">
+                    <option value="">-- Выберите пациента --</option>
+                    <option value="Батыр Сартаев">Батыр Сартаев</option>
+                    <option value="Гүлмира Асанова">Гүлмира Асанова</option>
+                    <option value="Жээнбеков Кайрат">Жээнбеков Кайрат</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Дата и время приёма</label>
+                <input type="datetime-local" id="appointmentTime">
+            </div>
+            <div class="form-group">
+                <label>Тип приёма</label>
+                <select id="appointmentType">
+                    <option value="consultation">Консультация</option>
+                    <option value="followup">Повторный приём</option>
+                    <option value="examination">Осмотр</option>
+                    <option value="postop">Послеоперационный контроль</option>
+                </select>
+            </div>
+            <div class="button-group">
+                <button class="btn-primary" onclick="scheduleAppointment()">Записать пациента</button>
+            </div>
+            <h3>Запланированные приёмы</h3>
+            <div id="appointmentsList" style="margin-top:15px;">
+                <div class="appointment-item">
+                    <div class="appointment-time">14:30</div>
+                    <div class="appointment-patient">Батыр Сартаев</div>
+                    <div style="font-size:12px;color:#888;">Консультация</div>
+                </div>
+                <div class="appointment-item">
+                    <div class="appointment-time">15:45</div>
+                    <div class="appointment-patient">Гүлмира Асанова</div>
+                    <div style="font-size:12px;color:#888;">Повторный приём</div>
+                </div>
+                <div class="appointment-item">
+                    <div class="appointment-time">16:30</div>
+                    <div class="appointment-patient">Жээнбеков Кайрат</div>
+                    <div style="font-size:12px;color:#888;">Послеоперационный контроль</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PATIENTS LIST -->
+        <div class="card full-width">
+            <h2>Текущие пациенты</h2>
+            <div class="patients-list" id="patientsList">
+                <div class="patient-card active" onclick="selectPatient(this, 'Батыр Сартаев')">
+                    <div class="patient-name">Батыр Сартаев</div>
+                    <div class="patient-diagnosis">Рак лёгких, стадия II</div>
+                    <div style="font-size:11px;margin-top:8px;opacity:0.6;">Приём: 13.05.2026</div>
+                </div>
+                <div class="patient-card" onclick="selectPatient(this, 'Гүлмира Асанова')">
+                    <div class="patient-name">Гүлмира Асанова</div>
+                    <div class="patient-diagnosis">Рак молочной железы, стадия III</div>
+                    <div style="font-size:11px;margin-top:8px;opacity:0.6;">Приём: 15.05.2026</div>
+                </div>
+                <div class="patient-card" onclick="selectPatient(this, 'Жээнбеков Кайрат')">
+                    <div class="patient-name">Жээнбеков Кайрат</div>
+                    <div class="patient-diagnosis">Рак простаты, стадия I</div>
+                    <div style="font-size:11px;margin-top:8px;opacity:0.6;">Приём: 16.05.2026</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let patientsData = [
+        {
+            name: 'Батыр Сартаев', age: 52, height: 178, weight: 85,
+            bloodType: 'O+', diagnosis: 'Рак лёгких', stage: 'II',
+            contact: '+7 (900) 123-45-67', date: '13.05.2026',
+            allergies: ['Пенициллин', 'Йод'],
+            chronicDiseases: ['Гипертензия', 'Сахарный диабет', 'Хронический бронхит']
+        },
+        {
+            name: 'Гүлмира Асанова', age: 45, height: 165, weight: 72,
+            bloodType: 'A-', diagnosis: 'Рак молочной железы', stage: 'III',
+            contact: '+7 (901) 234-56-78', date: '15.05.2026',
+            allergies: ['Цефалоспорины', 'Крабы/моллюски'],
+            chronicDiseases: ['Ожирение', 'Гипертензия']
+        },
+        {
+            name: 'Жээнбеков Кайрат', age: 58, height: 182, weight: 90,
+            bloodType: 'B+', diagnosis: 'Рак простаты', stage: 'I',
+            contact: '+7 (902) 345-67-89', date: '16.05.2026',
+            allergies: ['Аспирин'],
+            chronicDiseases: ['Сахарный диабет', 'Артериальная гипертензия']
+        }
+    ];
+
+    let currentPatient = patientsData[0];
+
+    function loadPatientsData(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (!Array.isArray(data)) throw new Error('Данные должны быть массивом');
+                patientsData = data;
+                currentPatient = patientsData[0];
+                updatePatientsList();
+                loadPatientInfo(currentPatient);
+                document.getElementById('importStatus').textContent =
+                    '✓ Загружено пациентов: ' + patientsData.length;
+                showStatus('✓ Данные загружены успешно!', 'success');
+            } catch (error) {
+                showStatus('✗ Ошибка при чтении JSON: ' + error.message, 'error');
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    function updatePatientsList() {
+        const list = document.getElementById('patientsList');
+        list.innerHTML = '';
+        patientsData.forEach((patient, index) => {
+            const card = document.createElement('div');
+            card.className = 'patient-card' + (index === 0 ? ' active' : '');
+            card.onclick = () => selectPatient(card, patient.name);
+            card.innerHTML = `
+                <div class="patient-name">${patient.name}</div>
+                <div class="patient-diagnosis">${patient.diagnosis}, стадия ${patient.stage}</div>
+                <div style="font-size:11px;margin-top:8px;opacity:0.6;">Приём: ${patient.date}</div>
+            `;
+            list.appendChild(card);
+        });
+
+        const sel = document.getElementById('appointmentPatient');
+        sel.innerHTML = '<option value="">-- Выберите пациента --</option>';
+        patientsData.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.name;
+            opt.textContent = p.name;
+            sel.appendChild(opt);
+        });
+    }
+
+    function loadPatientInfo(patient) {
+        document.getElementById('patientName').textContent = patient.name;
+        document.getElementById('patientAge').textContent = patient.age + ' лет';
+        document.getElementById('patientHeight').textContent = (patient.height || '—') + ' см';
+        document.getElementById('patientWeight').textContent = (patient.weight || '—') + ' кг';
+        document.getElementById('patientBloodType').textContent = patient.bloodType || '—';
+        document.getElementById('patientDiagnosis').textContent = patient.diagnosis;
+        document.getElementById('patientStage').textContent = patient.stage;
+        document.getElementById('patientContact').textContent = patient.contact || '—';
+        document.getElementById('patientDate').textContent = patient.date;
+
+        const allergiesList = document.getElementById('allergiesList');
+        allergiesList.innerHTML = '';
+        (patient.allergies && patient.allergies.length ? patient.allergies : ['Нет известных аллергий'])
+            .forEach(a => { allergiesList.innerHTML += `<span class="diagnosis-tag">${a}</span>`; });
+
+        const chronicList = document.getElementById('chronicDiseasesList');
+        chronicList.innerHTML = '';
+        (patient.chronicDiseases && patient.chronicDiseases.length ? patient.chronicDiseases : ['Нет хронических заболеваний'])
+            .forEach(d => { chronicList.innerHTML += `<span class="diagnosis-tag">${d}</span>`; });
+    }
+
+    function selectPatient(card, patientName) {
+        document.querySelectorAll('.patient-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        currentPatient = patientsData.find(p => p.name === patientName);
+        loadPatientInfo(currentPatient);
+    }
+
+    function toggleRadiationDose() {
+        const v = document.getElementById('treatment').value;
+        const grp = document.getElementById('radiationDoseGroup');
+        grp.style.display = (v === 'radiation' || v === 'combination') ? 'block' : 'none';
+        if (grp.style.display === 'none') document.getElementById('radiationDose').value = '';
+    }
+
+    function savePatientData() {
+        const notes = document.getElementById('notes').value.trim();
+        if (!notes) { alert('Введите заметку'); return; }
+        showStatus('✓ Информация о пациенте сохранена!', 'success');
+        document.getElementById('notes').value = '';
+    }
+
+    function clearForm() {
+        document.getElementById('notes').value = '';
+    }
+
+    function prescribeTreatment() {
+        const treatment = document.getElementById('treatment').value;
+        const dosage = document.getElementById('dosage').value;
+        const duration = document.getElementById('duration').value;
+        const radiationDose = document.getElementById('radiationDose').value;
+
+        if (!treatment || !dosage || !duration) { alert('Заполните все поля'); return; }
+        if ((treatment === 'radiation' || treatment === 'combination') && !radiationDose) {
+            alert('Заполните дозу радиации'); return;
+        }
+
+        let msg = '✓ Лечение назначено! Рецепт выдан.';
+        if (radiationDose) msg += ` Доза радиации: ${radiationDose} Гр.`;
+        showStatus(msg, 'success');
+
+        document.getElementById('treatment').value = '';
+        document.getElementById('dosage').value = '';
+        document.getElementById('duration').value = '';
+        document.getElementById('radiationDose').value = '';
+        document.getElementById('recommendations').value = '';
+        toggleRadiationDose();
+    }
+
+    function issueReferral() {
+        const referralType = document.getElementById('referralType').value;
+        if (!referralType) { alert('Выберите тип направления'); return; }
+        showStatus('✓ Направление выдано пациенту!', 'success');
+        document.getElementById('referralType').value = '';
+        document.getElementById('referralNotes').value = '';
+    }
+
+    function printReferral() {
+        showStatus('✓ Направление отправлено на печать!', 'success');
+        window.print();
+    }
+
+    function scheduleAppointment() {
+        const patient = document.getElementById('appointmentPatient').value;
+        const time = document.getElementById('appointmentTime').value;
+        const type = document.getElementById('appointmentType');
+        const typeLabels = {
+            consultation: 'Консультация', followup: 'Повторный приём',
+            examination: 'Осмотр', postop: 'Послеоперационный контроль'
+        };
+
+        if (!patient || !time) { alert('Выберите пациента и время приёма'); return; }
+
+        const list = document.getElementById('appointmentsList');
+        const timeStr = new Date(time).toLocaleTimeString('ru-RU', {hour: '2-digit', minute: '2-digit'});
+        const div = document.createElement('div');
+        div.className = 'appointment-item';
+        div.innerHTML = `
+            <div class="appointment-time">${timeStr}</div>
+            <div class="appointment-patient">${patient}</div>
+            <div style="font-size:12px;color:#888;">${typeLabels[type.value] || type.value}</div>
+        `;
+        list.appendChild(div);
+
+        showStatus('✓ Пациент записан на приём!', 'success');
+        document.getElementById('appointmentPatient').value = '';
+        document.getElementById('appointmentTime').value = '';
+    }
+
+    function showStatus(message, type) {
+        const el = document.getElementById(type === 'success' ? 'successMsg' : 'errorMsg');
+        el.textContent = message;
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 3000);
+    }
+
+    function downloadTemplate() {
+        const template = [
+            {
+                "name": "Батыр Сартаев", "age": 52, "height": 178, "weight": 85,
+                "bloodType": "O+", "diagnosis": "Рак лёгких", "stage": "II",
+                "contact": "+7 (900) 123-45-67", "date": "13.05.2026",
+                "allergies": ["Пенициллин", "Йод"],
+                "chronicDiseases": ["Гипертензия", "Сахарный диабет", "Хронический бронхит"]
+            },
+            {
+                "name": "Гүлмира Асанова", "age": 45, "height": 165, "weight": 72,
+                "bloodType": "A-", "diagnosis": "Рак молочной железы", "stage": "III",
+                "contact": "+7 (901) 234-56-78", "date": "15.05.2026",
+                "allergies": ["Цефалоспорины", "Крабы/моллюски"],
+                "chronicDiseases": ["Ожирение", "Гипертензия"]
+            }
+        ];
+        const blob = new Blob([JSON.stringify(template, null, 2)], {type: 'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'patients_template.json'; a.click();
+        URL.revokeObjectURL(url);
+    }
+</script>
+</body>
+</html>

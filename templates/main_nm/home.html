@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NucMed Control | Unified Interface</title>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        :root {
+            --bg-panel: rgba(10, 15, 28, 0.92);
+            --accent-cyan: #22d3ee;
+            --accent-blue: #3b82f6;
+            --text-gray: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background: #020617;
+            font-family: 'Inter', sans-serif;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        #map {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* БОКОВАЯ ПАНЕЛЬ */
+        .sidebar {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            bottom: 20px;
+            width: 360px;
+            background: var(--bg-panel);
+            backdrop-filter: blur(20px);
+            z-index: 10;
+            border-radius: 28px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            box-shadow: 20px 0 60px rgba(0,0,0,0.6);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            margin: 0;
+            background: linear-gradient(90deg, #fff, var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 11px;
+            color: var(--text-gray);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* НАВИГАЦИЯ */
+        .nav-grid {
+            margin-top: 25px;
+            display: grid;
+            gap: 12px;
+            overflow-y: auto; /* На случай, если список станет длинным */
+            padding-right: 5px;
+        }
+
+        /* Стилизация скроллбара */
+        .nav-grid::-webkit-scrollbar { width: 4px; }
+        .nav-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+        .nav-item {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .nav-item:hover {
+            background: rgba(59, 130, 246, 0.08);
+            border-color: var(--accent-blue);
+            transform: translateX(5px);
+        }
+
+        .nav-item h3 {
+            font-size: 14px;
+            margin: 0 0 4px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--accent-cyan);
+        }
+
+        .nav-item p {
+            font-size: 11px;
+            color: var(--text-gray);
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        /* ФУТЕР ПАНЕЛИ */
+        .tech-footer {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .tech-tag {
+            display: inline-block;
+            font-size: 9px;
+            padding: 3px 8px;
+            background: rgba(34, 211, 238, 0.06);
+            color: var(--accent-cyan);
+            border-radius: 6px;
+            margin: 0 4px 6px 0;
+            border: 1px solid rgba(34, 211, 238, 0.1);
+        }
+
+        /* МАРКЕРЫ */
+        .custom-marker {
+            width: 14px !important;
+            height: 14px !important;
+            background: var(--accent-cyan);
+            border: 2.5px solid #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(34, 211, 238, 0.6);
+        }
+    </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<aside class="sidebar">
+    <div class="header">
+        <h1>NucMed Control</h1>
+        <p>Nuclear Medicine Core System</p>
+    </div>
+
+    <nav class="nav-grid">
+        <!-- Ссылка на страницу диагностики -->
+        <a href="/diagnostics/engine/" class="nav-item">
+            <h3>🔬 Диагностика</h3>
+            <p>ПЭТ/КТ и ОФЭКТ сканирование. Молекулярный анализ SUV.</p>
+        </a>
+        
+        <!-- Ссылка на страницу терапии -->
+        <a href="/terapy/" class="nav-item">
+            <h3>⚡ Терапия</h3>
+            <p>Управление Lu-177 и Ra-223. Персональная дозиметрия.</p>
+        </a>
+
+        <!-- Ссылка на портал пациентов -->
+        <a href="/patients/patient_dashboard/" class="nav-item">
+            <h3>🧑 Пациенты</h3>
+            <p>Электронные карты и история лучевой нагрузки.</p>
+        </a>
+
+        <!-- НОВАЯ СЕКЦИЯ: ВРАЧ -->
+        <a href="/doctor/dashboard/" class="nav-item" style="border-left: 3px solid var(--accent-cyan);">
+            <h3>👨‍⚕️ Консоль Врача</h3>
+            <p>Оперативное управление, очередь изотопов и отчеты.</p>
+        </a>
+    </nav>
+
+    <div class="tech-footer">
+        <div style="font-size: 10px; margin-bottom: 10px; font-weight: 700; color: #fff; opacity: 0.8;">ACTIVE PROTOCOLS:</div>
+        <span class="tech-tag">Theranostics</span>
+        <span class="tech-tag">SUV Max</span>
+        <span class="tech-tag">Radio-Lab</span>
+        <span class="tech-tag">Safe-Dose AI</span>
+        
+        <div style="font-size: 10px; color: var(--text-gray); margin-top: 15px; display: flex; justify-content: space-between;">
+            <span>© 2026 NucMed OS</span>
+            <span style="color: #4ade80;">● Online</span>
+        </div>
+    </div>
+</aside>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    // Карта (ясная тема Voyager)
+    const map = L.map('map', {
+        zoomControl: false,
+        attributionControl: false
+    }).setView([55.7512, 37.6184], 11);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        maxZoom: 19
+    }).addTo(map);
+
+    // Центры
+    const points = [
+        { coords: [55.7558, 37.6173], name: "Центральный узел" },
+        { coords: [55.8200, 37.4500], name: "Лаборатория" },
+        { coords: [55.6500, 37.7500], name: "Южный модуль" }
+    ];
+
+    points.forEach(p => {
+        L.marker(p.coords, {
+            icon: L.divIcon({ className: 'custom-marker' })
+        }).addTo(map).bindPopup(`<b>${p.name}</b><br>Статус: В норме`);
+    });
+
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+</script>
+
+</body>
+</html>

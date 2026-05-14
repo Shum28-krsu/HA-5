@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NucMed | Therapy Planning</title>
+    
+    <style>
+        :root {
+            --bg-deep: #020617;
+            --bg-card: rgba(15, 23, 42, 0.6);
+            --accent-blue: #3b82f6;
+            --accent-cyan: #22d3ee;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-deep);
+            background-image: radial-gradient(circle at 50% 50%, #1e293b 0%, #020617 100%);
+            color: var(--text-main);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* БОКОВОЕ МЕНЮ (Компактное) */
+        .side-nav {
+            width: 80px;
+            background: rgba(0,0,0,0.3);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.3s;
+            color: var(--text-dim);
+            text-decoration: none;
+        }
+
+        .nav-icon:hover { background: var(--bg-card); color: var(--accent-cyan); }
+        .nav-icon.active { background: var(--accent-blue); color: white; box-shadow: 0 0 15px var(--accent-blue); }
+
+        /* ОСНОВНОЙ КОНТЕНТ */
+        main {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 { font-size: 24px; font-weight: 800; margin: 0; }
+        .header span { color: var(--accent-cyan); }
+
+        /* СЕТКА МОДУЛЕЙ */
+        .therapy-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+
+        .glass-panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 25px;
+        }
+
+        h2 { font-size: 16px; margin-top: 0; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* ТАБЛИЦА ПАЦИЕНТОВ */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th { text-align: left; color: var(--text-dim); font-size: 12px; padding: 12px; border-bottom: 1px solid var(--border); }
+        td { padding: 15px 12px; font-size: 14px; border-bottom: 1px solid var(--border); }
+
+        .dose-badge {
+            background: rgba(34, 211, 238, 0.1);
+            color: var(--accent-cyan);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .status-pill {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        /* ПРАВАЯ КОЛОНКА: ПРЕПАРАТЫ */
+        .isotope-card {
+            background: rgba(255,255,255,0.03);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+        }
+
+        .isotope-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill { height: 100%; background: var(--accent-blue); width: 65%; }
+
+        .action-btn {
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .action-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4); }
+
+    </style>
+</head>
+<body>
+
+    <!-- Навигация -->
+    <nav class="side-nav">
+        <a href="/" class="nav-icon">🏠</a>
+        <a href="#" class="nav-icon active">⚡</a> <!-- Текущая: Терапия -->
+        <a href="#" class="nav-icon">🔬</a>
+        <a href="#" class="nav-icon">🧑</a>
+        <div style="margin-top: auto;">
+            <a href="#" class="nav-icon">⚙️</a>
+        </div>
+    </nav>
+
+    <main>
+        <div class="header">
+            <h1>Планирование <span>Терапии</span></h1>
+            <div style="display: flex; gap: 10px;">
+                <button class="action-btn" style="background: rgba(255,255,255,0.05); border: 1px solid var(--border);">История</button>
+                <button class="action-btn">+ Новое назначение</button>
+            </div>
+        </div>
+
+        <div class="therapy-grid">
+            <!-- Левая часть: Очередь на введение -->
+            <div class="glass-panel">
+                <h2>📋 Активные назначения</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Пациент</th>
+                            <th>Препарат</th>
+                            <th>Доза (GBq)</th>
+                            <th>Время</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Константинопольский А.Б.</td>
+                            <td><sup>177</sup>Lu-PSMA-617</td>
+                            <td><span class="dose-badge">7.4</span></td>
+                            <td>10:30</td>
+                            <td><span class="status-pill" style="background: var(--warning);"></span>Подготовка</td>
+                        </tr>
+                        <tr>
+                            <td>Макарова Е.В.</td>
+                            <td><sup>223</sup>Ra-Dichloride</td>
+                            <td><span class="dose-badge">0.05</span></td>
+                            <td>11:15</td>
+                            <td><span class="status-pill" style="background: var(--success);"></span>Готово</td>
+                        </tr>
+                        <tr>
+                            <td>Дмитриев С.П.</td>
+                            <td><sup>177</sup>Lu-Dotatate</td>
+                            <td><span class="dose-badge">5.5</span></td>
+                            <td>12:00</td>
+                            <td><span class="status-pill" style="background: var(--text-dim);"></span>Ожидание</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Правая часть: Лаборатория изотопов -->
+            <div class="glass-panel">
+                <h2>🧪 Радиолаборатория</h2>
+                
+                <div class="isotope-card">
+                    <div class="isotope-info">
+                        <strong>Lutetium-177</strong>
+                        <span style="color: var(--success);">18.2 GBq</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 80%;"></div>
+                    </div>
+                    <p style="font-size: 11px; color: var(--text-dim); margin-top: 8px;">Запас на 3 процедуры</p>
+                </div>
+
+                <div class="isotope-card">
+                    <div class="isotope-info">
+                        <strong>Radium-223</strong>
+                        <span style="color: var(--warning);">0.4 GBq</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 20%; background: var(--warning);"></div>
+                    </div>
+                    <p style="font-size: 11px; color: var(--text-dim); margin-top: 8px;">Требуется заказ</p>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <h2>📈 Дозиметрический контроль</h2>
+                    <div style="text-align: center; padding: 20px; border: 1px dashed var(--border); border-radius: 16px;">
+                        <p style="font-size: 12px; color: var(--text-dim);">Средняя поглощенная доза (Опухоль)</p>
+                        <div style="font-size: 32px; font-weight: 800; color: var(--accent-cyan);">42.5 <span style="font-size: 14px;">Gy</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>
